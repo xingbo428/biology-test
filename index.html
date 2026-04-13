@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你适合哪类生物学研究？</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --subtext: #6b7280;
+      --line: #e5e7eb;
+      --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 16px 40px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .subtitle {
+      color: var(--subtext);
+      line-height: 1.9;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .progress-text {
+      text-align: center;
+      color: var(--subtext);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      transition: width 0.3s ease;
+    }
+
+    .question-title {
+      font-size: 24px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1.8;
+      transition: 0.2s ease;
+    }
+
+    .option-btn:hover {
+      background: #eef5ff;
+      border-color: #93c5fd;
+      transform: translateY(-1px);
+    }
+
+    .result-shell {
+      overflow: hidden;
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      background: white;
+    }
+
+    .result-top {
+      padding: 30px 28px 24px;
+      color: white;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .result-code {
+      font-size: 64px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+
+    .result-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 0 0 12px 0;
+    }
+
+    .result-summary {
+      line-height: 1.95;
+      font-size: 16px;
+      max-width: 760px;
+      opacity: 0.98;
+    }
+
+    .result-body {
+      padding: 26px;
+      background: #ffffff;
+    }
+
+    .section {
+      margin-bottom: 22px;
+      padding: 20px;
+      border: 1px solid #eef2f7;
+      border-radius: 18px;
+      background: #fcfdff;
+    }
+
+    .section h4 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .section p {
+      margin: 0;
+      line-height: 1.95;
+      color: #374151;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .scene-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #374151;
+      line-height: 1.95;
+    }
+
+    .score-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .score-row {
+      border: 1px solid #eef2f7;
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      background: #ffffff;
+    }
+
+    .score-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .score-head .left {
+      text-align: left;
+    }
+
+    .score-head .middle {
+      text-align: center;
+      color: #6b7280;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .score-head .right {
+      text-align: right;
+    }
+
+    .bias-wrap {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dbeafe 0%, #f3f4f6 50%, #fde68a 100%);
+      overflow: hidden;
+    }
+
+    .center-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: rgba(31, 41, 55, 0.18);
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .bias-marker {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #111827;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+
+    .bias-label {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.7;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .result-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #f8fbff;
+      border: 1px solid #e6eefc;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .result-item strong {
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .note {
+      text-align: center;
+      color: var(--subtext);
+      font-size: 13px;
+      line-height: 1.8;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .result-code {
+        font-size: 48px;
+      }
+
+      .result-title {
+        font-size: 26px;
+      }
+
+      .result-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card,
+      .result-body,
+      .result-top {
+        padding: 20px;
+      }
+
+      .question-title {
+        font-size: 20px;
+      }
+
+      .score-head {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="startPage" class="card">
+      <h1 class="center">你适合哪类生物学研究？</h1>
+      <p class="subtitle">
+        这是一个模仿 MBTI 逻辑的生物学研究方向测试。<br>
+        共 12 题，通过研究情境、工作方式和耐受模式，看看你更适合哪类研究现场。
+      </p>
+      <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+    </div>
+
+    <div id="quizPage" class="card hidden">
+      <div class="progress-text" id="progressText"></div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="question-title" id="questionTitle"></div>
+      <div id="optionsBox"></div>
+    </div>
+
+    <div id="resultPage" class="hidden">
+      <div class="result-shell">
+        <div class="result-top" id="resultTop">
+          <div class="pill">研究风格画像</div>
+          <div class="result-code" id="resultCode"></div>
+          <h2 class="result-title" id="resultTypeName"></h2>
+          <div class="result-summary" id="resultSummary"></div>
+        </div>
+
+        <div class="result-body">
+          <div class="section">
+            <h4>核心特点</h4>
+            <p id="resultCoreTraits"></p>
+          </div>
+
+          <div class="section">
+            <h4>适合的研究现场</h4>
+            <div class="tag-list" id="resultResearchScenes"></div>
+          </div>
+
+          <div class="section">
+            <h4>你可能会被这类研究现场吸引</h4>
+            <ul class="scene-list" id="resultFunExamples"></ul>
+          </div>
+
+          <div class="section">
+            <h4>你的倾向分布</h4>
+            <div class="score-panel" id="scorePanel"></div>
+          </div>
+
+          <div class="section">
+            <h4>这个测试会出现哪些结果</h4>
+            <p>
+              本测试一共会得到 16 种结果代码。代码由 4 个维度组合而成，每个维度有两种倾向，因此总共是 2 × 2 × 2 × 2 = 16 种组合。
+            </p>
+            <div class="result-list" id="allResultList"></div>
+          </div>
+
+          <div class="section">
+            <h4>判断依据是什么</h4>
+            <p>
+              这个测试不是直接问你“喜欢动物还是植物”这种很容易猜到结果的问题，而是通过你对研究情境、任务节奏、协作方式和实验耐受度的选择，来推测你更适合哪类研究现场。
+              <br><br>
+              它主要依据 4 组二分维度：
+              <br>1. <strong>A / P</strong>：更容易被动态生命体、行为和互动吸引，还是更容易被生长、表型和响应体系吸引。
+              <br>2. <strong>M / C</strong>：更偏向真实环境中的宏观现象，还是更偏向细胞、分子和机制层面的解释。
+              <br>3. <strong>I / T</strong>：更适合独立推进，还是更适合在协作交流中推进。
+              <br>4. <strong>R / F</strong>：更能接受重复、优化和稳定验证，还是更适合变化多、探索性强的任务。
+            </p>
+          </div>
+
+          <button class="btn btn-primary" onclick="restartQuiz()">重新测试</button>
+          <p class="note">
+            结果更适合作为研究兴趣与工作风格启发，不代表严格的专业能力评估。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "1. 如果要连续半年跟一个研究对象打交道，你更不排斥哪一种？",
+        options: [
+          { text: "会活动、会互动、状态变化明显的对象", type: "A" },
+          { text: "会在不同条件下呈现生长或响应变化的对象", type: "P" }
+        ]
+      },
+      {
+        title: "2. 如果某个瞬间最容易让你停下来认真看，那更可能是：",
+        options: [
+          { text: "一个生命体突然做出意料之外的行为", type: "A" },
+          { text: "一个体系在条件变化后出现明显响应", type: "P" }
+        ]
+      },
+      {
+        title: "3. 你更容易被哪类研究素材吸引？",
+        options: [
+          { text: "行为记录、活动轨迹、互动场景", type: "A" },
+          { text: "生长状态、发育变化、处理后表型差异", type: "P" }
+        ]
+      },
+      {
+        title: "4. 下面哪种“科研成就感”更容易让你兴奋很久？",
+        options: [
+          { text: "在真实环境中看到了一个以前只猜测过的现象", type: "M" },
+          { text: "把一个复杂过程背后的机制拆清楚了", type: "C" }
+        ]
+      },
+      {
+        title: "5. 下面哪种工作日常更像你想象中“做研究”的样子？",
+        options: [
+          { text: "观察、采样、记录，和真实环境不断打交道", type: "M" },
+          { text: "培养、检测、分析，在可控条件里逐步推进", type: "C" }
+        ]
+      },
+      {
+        title: "6. 下面哪类论文标题更容易让你点进去？",
+        options: [
+          { text: "某物种在不同环境中的行为、分布或适应差异", type: "M" },
+          { text: "某个过程中的基因、蛋白或代谢调控机制", type: "C" }
+        ]
+      },
+      {
+        title: "7. 加入一个新课题时，你更自然的进入方式通常是：",
+        options: [
+          { text: "先自己把逻辑和资料理顺，再开始推进", type: "I" },
+          { text: "先和大家交流讨论，在互动里找到节奏", type: "T" }
+        ]
+      },
+      {
+        title: "8. 在做一个复杂任务时，你更安心的状态是：",
+        options: [
+          { text: "有一整块完整时间，不被打断地推进", type: "I" },
+          { text: "可以随时和别人对一下想法，一起修正方向", type: "T" }
+        ]
+      },
+      {
+        title: "9. 如果问题卡住了，你更习惯：",
+        options: [
+          { text: "先自己想透，再决定下一步", type: "I" },
+          { text: "边说边理，在交流里慢慢清楚起来", type: "T" }
+        ]
+      },
+      {
+        title: "10. 如果一个项目需要你连续重复很多轮同样的流程，你更可能：",
+        options: [
+          { text: "虽然累，但可以接受，觉得稳下来最重要", type: "R" },
+          { text: "很快失去耐心，更想去做变化更大的任务", type: "F" }
+        ]
+      },
+      {
+        title: "11. 你更能长期承受哪一种“累”？",
+        options: [
+          { text: "每天流程差不多，枯燥但可控", type: "R" },
+          { text: "每天都不太一样，需要持续适应变化", type: "F" }
+        ]
+      },
+      {
+        title: "12. 项目结束时，你更希望别人怎么评价你？",
+        options: [
+          { text: "这个人很能把体系磨稳，结果扎实可靠", type: "R" },
+          { text: "这个人很会在复杂场景里发现有意思的问题", type: "F" }
+        ]
+      }
+    ];
+
+    const resultMap = {
+      AMIR: {
+        typeName: "独行野外观察型",
+        summary: "你适合一个人安静地沉到真实环境里，长期观察生命现象，并从细微变化中发现规律。",
+        coreTraits: "你更容易被真实世界里的动态现象吸引，喜欢自己掌握节奏，不太依赖高频协作。你通常愿意花时间做连续记录、个体跟踪和现象整理，比起高度标准化的流程，你更能从长期观察中建立判断。",
+        researchScenes: ["野外行为观察", "食性记录", "活动节律研究", "栖息地利用分析", "个体追踪与生态笔记型研究", "长时间连续监测项目"],
+        funExamples: [
+          "在林子里一待就是大半天，只想看清一种动物一天到底什么时候最活跃",
+          "反复记同一个地点的动静，慢慢发现它们其实很挑时间、也很挑地方",
+          "盯着一群鸟、猴子或小型兽类很久，只为分清它们到底是真饿了还是顺路看看",
+          "把很多天的观察笔记拼起来，最后突然看见一个原本很容易被忽略的规律"
+        ]
+      },
+      AMIF: {
+        typeName: "现象猎手型",
+        summary: "你适合在复杂多变的真实场景中寻找有意思的生命现象，并独立把线索追下去。",
+        coreTraits: "你对现场发生了什么特别敏感，也不害怕变化和不确定性。你更像是在现实世界里寻找问题的人，而不是把自己长期固定在单一流程中的人。你偏好探索、发现和持续追问。",
+        researchScenes: ["野外调查", "生态现象记录", "适应性差异研究", "行为生态探索", "不同环境中的对比观察", "初步发现型课题"],
+        funExamples: [
+          "原本只是去看看现场，结果越看越觉得这里一定藏着一个没被认真问过的问题",
+          "同一种生物在两个地方活得像换了性格一样，这种差异会让你特别上头",
+          "你会被那些计划之外的细节吸走注意力，然后忍不住一路追下去",
+          "越是环境复杂、现场不按剧本来，你越容易从一堆变化里闻到问题的味道"
+        ]
+      },
+      AMTR: {
+        typeName: "协作型生态记录者",
+        summary: "你适合在团队里做宏观层面的稳定研究，把复杂现场变成可靠记录。",
+        coreTraits: "你既能接受真实环境中的复杂性，也愿意在团队分工中完成长期积累型工作。你不一定追求一个人独闯，而更适合在协作框架下把采样、观察、记录和整理做得很稳。",
+        researchScenes: ["多人协作野外调查", "长期生态监测", "样地调查", "群落结构记录", "保护项目中的标准化采样", "团队型监测研究"],
+        funExamples: [
+          "和大家一起把一片湿地、林地或海岸线一年四季守下来，看变化一点点冒出来",
+          "你会享受那种大家分头采样、最后把碎片信息拼成完整现场的感觉",
+          "同一个点位反复回去记录并不无聊，反而像是在慢慢读懂这个地方的脾气",
+          "别人觉得只是枯燥监测，你却知道长期积累到最后会突然讲出一个很完整的故事"
+        ]
+      },
+      AMTF: {
+        typeName: "野外现象探索型",
+        summary: "你适合在团队支持下进入真实世界，抓住变化、发现现象、提出问题。",
+        coreTraits: "你对复杂现场有很强的适应力，也更容易在交流和合作中被激发。你适合研究那些不是按说明书发生的东西，尤其是环境变化、行为差异和生态互动这类充满现场感的问题。",
+        researchScenes: ["野外采样与观察", "行为生态研究", "食性研究", "栖息地偏好分析", "生态互动研究", "多人参与的探索型课题"],
+        funExamples: [
+          "跟着大家去不同地点采样，结果意外发现同一种生物在两个地方活得完全不像一回事",
+          "原本只是想看看它吃什么，最后却越看越觉得连活动时间和相处方式都很有戏",
+          "在湿地、海边、山地这类现场里，你会一边记录一边忍不住想它为什么偏偏在这里这样活",
+          "越是天气变、环境乱、现场不按计划来，你越容易从一堆变化里看到真正有趣的东西"
+        ]
+      },
+      ACIR: {
+        typeName: "独立机制打磨型",
+        summary: "你适合在可控体系中一个人慢慢把问题磨透，直到机制和结果都清清楚楚。",
+        coreTraits: "你更适合微观、机制、验证型研究，也能接受长时间重复优化。你重视稳定、可靠、可复现，愿意自己把逻辑、步骤和变量一层层拆开，直到把问题做扎实。",
+        researchScenes: ["细胞实验", "分子实验", "生化验证", "机制研究", "表达调控研究", "小体系深挖型课题"],
+        funExamples: [
+          "愿意为了一个总是差一点的结果，把同一套条件来来回回调很多轮",
+          "看到一个现象时，你第一反应常常不是哇好神奇，而是想拆开看看究竟是哪一步在起作用",
+          "对那种为什么偏偏是这里出了问题特别上头，越查越想把整条链子理顺",
+          "哪怕别人觉得已经差不多了，你还是想再补一组对照，把结果做得更干净一点"
+        ]
+      },
+      ACIF: {
+        typeName: "独立机制探索型",
+        summary: "你适合独立钻进微观世界，不只验证已知流程，更想找到新的机制线索。",
+        coreTraits: "你偏爱机制层面，但不只是磨流程，还更愿意追未知线索。你适合自己先想清楚，再做出一条带探索性的研究路径，在分子、细胞或生化层面追问为什么。",
+        researchScenes: ["新机制探索", "细胞与分子层面的假说验证", "小规模试探性实验", "机制筛查", "表型与通路之间的连接研究"],
+        funExamples: [
+          "你会对那些看起来不太合理的小异常特别敏感，总觉得后面可能藏着一条新线索",
+          "明明大家都在按旧思路解释，你却更想拐个弯试试是不是还有另一种可能",
+          "比起只把流程做顺，你更想知道这个现象背后到底有没有一个还没被点出来的关键环节",
+          "最让你上头的，往往是那种一开始只是顺手一试，后来却越来越像新问题的东西"
+        ]
+      },
+      ACTR: {
+        typeName: "实验平台协作型",
+        summary: "你适合在清晰分工的团队里，把微观实验体系做得稳定、高效、可靠。",
+        coreTraits: "你适合机制类研究，也能接受重复和标准化流程，同时很适应团队合作。你通常不是靠灵光一现，而是靠稳定执行、反复验证和协作配合把结果做出来。",
+        researchScenes: ["平台型实验室", "细胞培养与检测", "分子实验协作项目", "生化分析", "标准化实验流程项目", "需要多人配合的机制研究"],
+        funExamples: [
+          "你会很享受那种每个人盯住自己的一段流程，最后把整套结果拼得又稳又齐的感觉",
+          "同一个体系连续跑很多批次不一定让你烦，反而会让你想把它越做越顺",
+          "你适合那种今天做培养、明天跑检测、后天大家把结果合在一起对逻辑的节奏",
+          "别人看到的是重复，你看到的却是把一套东西打磨成熟的过程"
+        ]
+      },
+      ACTF: {
+        typeName: "协作创新机制型",
+        summary: "你适合在实验团队里做微观层面的新问题探索，把想法迅速推进成研究线索。",
+        coreTraits: "你偏爱机制研究，但比起一直磨重复流程，你更喜欢在团队讨论中快速试方向、接新问题、找新可能。你适合较有活力、问题导向强的实验环境。",
+        researchScenes: ["探索性实验项目", "机制初筛", "多人讨论驱动的分子课题", "快速验证型实验", "交叉实验平台研究"],
+        funExamples: [
+          "组里刚有人提到一个奇怪现象，你脑子里就会马上跳出能不能先做一版试试看",
+          "最兴奋的时候，往往是大家讨论着讨论着，突然拼出一条以前没人认真追过的线索",
+          "你很适合那种今天还在怀疑、明天就先做一版看看、后天再决定要不要深挖的节奏",
+          "比起守着一条已经很熟的流程，你更喜欢从意外现象里快速长出新的实验问题"
+        ]
+      },
+      PMIR: {
+        typeName: "植物田野观察型",
+        summary: "你适合安静地长期观察植物及其环境变化，从整体过程里读出规律。",
+        coreTraits: "你更容易被植物在真实环境中的状态变化吸引，也偏向独立推进。你适合需要耐心观察、持续记录和慢慢比较差异的工作，尤其擅长从表型与环境的关系中找线索。",
+        researchScenes: ["植物生态观察", "群落调查", "植株状态长期记录", "资源调查", "环境响应比较研究", "独立型野外植物项目"],
+        funExamples: [
+          "你可能会被同一种植物在不同坡面、不同土壤里长成两副样子这件事牢牢吸住",
+          "一片看起来安安静静的植物群落，在你眼里很可能全是细小但有意思的变化",
+          "你能耐下心去看它们什么时候冒芽、什么时候开花、什么时候突然状态不对",
+          "别人觉得只是长得不一样，你却会想知道这种差别到底是环境在捣鬼还是它自己在调整"
+        ]
+      },
+      PMIF: {
+        typeName: "植物现象探索型",
+        summary: "你适合追踪植物在真实环境中的变化，并从复杂现象中发现新问题。",
+        coreTraits: "你对植物的变化、适应和环境响应很敏感，也不怕面对变化大的研究场景。你更适合探索性较强的植物研究，而不是长期被锁在单一流程中。",
+        researchScenes: ["植物生态调查", "环境响应研究", "适应性差异比较", "植物群落变化研究", "表型与生境关系研究", "探索型植物项目"],
+        funExamples: [
+          "走到野外时，你特别容易被那种为什么这里长这样、那里又完全不一样的植物状态吸引住",
+          "看到同一种植物在两种环境下像换了性格一样，会让你特别想继续往下追",
+          "你很可能会对那种看起来安安静静、其实一路都在偷偷适应环境的植物特别着迷",
+          "越是风大、水多、土不一样、光照不一样的地方，越容易让你觉得这里有故事"
+        ]
+      },
+      PMTR: {
+        typeName: "植物监测协作型",
+        summary: "你适合在团队里做植物相关的稳定调查与监测，把长期变化变成清晰数据。",
+        coreTraits: "你能适应植物研究中的持续记录和相对标准化流程，也适合团队协作。你适合需要多人同步推进、长期积累和比较分析的项目。",
+        researchScenes: ["植被监测", "样地调查", "长期植物群落记录", "恢复生态项目", "团队型资源调查", "环境变化监测项目"],
+        funExamples: [
+          "你会很适合和团队一起把一片草地、湿地或林地一年一年地盯下来",
+          "对你来说，重复回到同一片样地不是单调，而像是在慢慢读懂它的变化速度",
+          "大家一起做记录、做比较、做年度追踪，这种长期积累反而会让你很有安全感",
+          "最让你有成就感的，可能不是某一次惊喜发现，而是某条变化趋势终于被看清楚了"
+        ]
+      },
+      PMTF: {
+        typeName: "植物生态协作型",
+        summary: "你适合在协作中研究植物与环境的关系，把复杂变化转化为有意思的生态问题。",
+        coreTraits: "你更偏向植物和宏观层面的研究，也乐于在团队中交流推进。你对动态环境和真实场景接受度高，适合处理植物与环境相互作用这类问题。",
+        researchScenes: ["植物生态项目", "群落比较研究", "环境梯度调查", "保护与恢复生态研究", "多地点采样项目", "协作型野外植物课题"],
+        funExamples: [
+          "你会对那种一换坡向、一换海拔、一换水分条件就整片变脸的植物群落特别有感觉",
+          "多人一起跑点位、回来看数据、边讨论边冒出新问题，这种节奏很适合你",
+          "你适合处理那种植物不是单独活着，而是一直在和环境拉扯着过日子的问题",
+          "最吸引你的，可能是把看起来杂乱的现场差异慢慢变成一个讲得通的生态故事"
+        ]
+      },
+      PCIR: {
+        typeName: "植物分子机制型",
+        summary: "你适合在植物实验体系里长期深挖机制，把一个问题做得很稳、很透。",
+        coreTraits: "你偏爱植物对象，也偏向微观机制研究，能接受重复优化和独立推进。你适合在相对可控的体系中做发育、生理、激素、调控等方向的深度研究。",
+        researchScenes: ["植物分子生物学", "发育机制研究", "激素响应研究", "表达调控研究", "组织培养与验证实验", "独立深挖型植物课题"],
+        funExamples: [
+          "看到一株植物在某种处理下突然长歪了、变慢了或者提前开花了，会让你特别想追问背后是谁在控制",
+          "你很能接受把同一批材料反复养、反复测，只为了把一个变化背后的机制钉牢",
+          "别人看见的是一盆植物，你看见的往往是一连串还没解释清楚的调控关系",
+          "对那种表面安静、其实内部一直在悄悄改程序的植物状态，你会特别感兴趣"
+        ]
+      },
+      PCIF: {
+        typeName: "植物机制探索型",
+        summary: "你适合围绕植物体系追新的机制线索，不只求稳，还想挖出意想不到的问题。",
+        coreTraits: "你同样适合植物微观研究，但比起传统重复验证，你更带有探索冲动。你适合把植物材料和分子思路结合起来，寻找新现象、新调控关系和新解释。",
+        researchScenes: ["植物机制探索", "发育与响应新线索研究", "初步筛查实验", "表型与机制连接研究", "植物分子层面的探索型项目"],
+        funExamples: [
+          "一种植物在压力条件下突然冒出个奇怪表型，这种事会让你忍不住一路追问下去",
+          "你会很容易被那种一开始说不清、但越测越像真有点门道的结果吸引住",
+          "比起单纯证明旧结论，你更想把那些解释不顺的地方拎出来重新看一遍",
+          "最适合你的，往往是那种本来只想顺手试一下，后来却长成一条新问题的实验线"
+        ]
+      },
+      PCTR: {
+        typeName: "植物实验协作型",
+        summary: "你适合在植物实验团队里，把标准化研究体系做得稳定扎实。",
+        coreTraits: "你偏向植物、微观和重复验证，也适合协作。你更适合那种分工清晰、流程明确、需要长期积累与稳定输出的实验环境。",
+        researchScenes: ["植物实验平台", "表达检测", "生理生化实验", "组织培养与标准化处理", "团队型机制验证项目", "多批次实验协作课题"],
+        funExamples: [
+          "你会很适合那种一批批处理植物材料、把每个环节都做得很整齐的实验节奏",
+          "同一个体系反复跑不同处理组，不会让你立刻烦，反而会让你想把它越做越稳",
+          "和团队一起把材料、检测、分析一环环接起来，这种分工很能发挥你的优势",
+          "你可能会对那种最后能把很多零散实验结果收成一套扎实结论的过程特别满足"
+        ]
+      },
+      PCTF: {
+        typeName: "植物创新实验型",
+        summary: "你适合在植物实验体系里不断试新方向，把讨论中的新想法快速变成实验问题。",
+        coreTraits: "你偏向植物微观层面，也适合团队协作，但不想只停留在重复流程上。你适合那种有交流、有新问题、有试探空间的实验环境，在植物研究里做更活跃的探索。",
+        researchScenes: ["植物探索性实验", "新处理条件筛查", "机制线索验证", "交叉学科植物实验", "快速试错型课题", "团队驱动的新问题项目"],
+        funExamples: [
+          "实验室里只要有人说了一句这个现象有点怪，你就很容易开始想能不能先做个小实验碰碰看",
+          "你会喜欢那种今天讨论、明天上手、后天再根据结果改思路的节奏",
+          "对你来说，最有意思的往往不是把熟流程再跑一遍，而是把新想法尽快变成能测试的问题",
+          "某个本来只想顺手看看的植物反应，最后很可能会在你手里长成一条正式研究线"
+        ]
+      }
+    };
+
+    const themeMap = {
+      AMIR: { bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", soft: "#dbeafe", text: "#1d4ed8" },
+      AMIF: { bg: "linear-gradient(135deg, #0ea5e9, #2563eb)", soft: "#e0f2fe", text: "#0369a1" },
+      AMTR: { bg: "linear-gradient(135deg, #14b8a6, #0f766e)", soft: "#ccfbf1", text: "#0f766e" },
+      AMTF: { bg: "linear-gradient(135deg, #22c55e, #15803d)", soft: "#dcfce7", text: "#166534" },
+      ACIR: { bg: "linear-gradient(135deg, #6366f1, #4338ca)", soft: "#e0e7ff", text: "#4338ca" },
+      ACIF: { bg: "linear-gradient(135deg, #8b5cf6, #6d28d9)", soft: "#ede9fe", text: "#6d28d9" },
+      ACTR: { bg: "linear-gradient(135deg, #a855f7, #7e22ce)", soft: "#f3e8ff", text: "#7e22ce" },
+      ACTF: { bg: "linear-gradient(135deg, #ec4899, #be185d)", soft: "#fce7f3", text: "#be185d" },
+      PMIR: { bg: "linear-gradient(135deg, #84cc16, #4d7c0f)", soft: "#ecfccb", text: "#4d7c0f" },
+      PMIF: { bg: "linear-gradient(135deg, #65a30d, #3f6212)", soft: "#ecfccb", text: "#3f6212" },
+      PMTR: { bg: "linear-gradient(135deg, #10b981, #047857)", soft: "#d1fae5", text: "#047857" },
+      PMTF: { bg: "linear-gradient(135deg, #14b8a6, #0f766e)", soft: "#ccfbf1", text: "#0f766e" },
+      PCIR: { bg: "linear-gradient(135deg, #f59e0b, #d97706)", soft: "#fef3c7", text: "#b45309" },
+      PCIF: { bg: "linear-gradient(135deg, #f97316, #c2410c)", soft: "#ffedd5", text: "#c2410c" },
+      PCTR: { bg: "linear-gradient(135deg, #fb7185, #e11d48)", soft: "#ffe4e6", text: "#be123c" },
+      PCTF: { bg: "linear-gradient(135deg, #f43f5e, #be123c)", soft: "#ffe4e6", text: "#be123c" }
+    };
+
+    const allResults = [
+      ["AMIR", "独行野外观察型"],
+      ["AMIF", "现象猎手型"],
+      ["AMTR", "协作型生态记录者"],
+      ["AMTF", "野外现象探索型"],
+      ["ACIR", "独立机制打磨型"],
+      ["ACIF", "独立机制探索型"],
+      ["ACTR", "实验平台协作型"],
+      ["ACTF", "协作创新机制型"],
+      ["PMIR", "植物田野观察型"],
+      ["PMIF", "植物现象探索型"],
+      ["PMTR", "植物监测协作型"],
+      ["PMTF", "植物生态协作型"],
+      ["PCIR", "植物分子机制型"],
+      ["PCIF", "植物机制探索型"],
+      ["PCTR", "植物实验协作型"],
+      ["PCTF", "植物创新实验型"]
+    ];
+
+    let currentQuestion = 0;
+    let scores = {
+      A: 0, P: 0,
+      M: 0, C: 0,
+      I: 0, T: 0,
+      R: 0, F: 0
+    };
+
+    function startQuiz() {
+      document.getElementById("startPage").classList.add("hidden");
+      document.getElementById("quizPage").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("progressText").innerText = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+      document.getElementById("progressBar").style.width = `${(currentQuestion / questions.length) * 100}%`;
+      document.getElementById("questionTitle").innerText = q.title;
+
+      const optionsBox = document.getElementById("optionsBox");
+      optionsBox.innerHTML = "";
+
+      q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = option.text;
+        btn.onclick = () => selectOption(option.type);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function selectOption(type) {
+      scores[type]++;
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function getCode() {
+      const part1 = scores.A >= scores.P ? "A" : "P";
+      const part2 = scores.M >= scores.C ? "M" : "C";
+      const part3 = scores.I >= scores.T ? "I" : "T";
+      const part4 = scores.R >= scores.F ? "R" : "F";
+      return part1 + part2 + part3 + part4;
+    }
+
+    function createBiasRow(leftLabel, rightLabel, leftScore, rightScore, leftColor, rightColor, tipText) {
+      const total = leftScore + rightScore;
+      let percent = 50;
+      if (total > 0) {
+        percent = (rightScore / total) * 100;
+      }
+
+      const row = document.createElement("div");
+      row.className = "score-row";
+
+      row.innerHTML = `
+        <div class="score-head">
+          <div class="left" style="color:${leftColor}">${leftLabel}</div>
+          <div class="middle">${tipText}</div>
+          <div class="right" style="color:${rightColor}">${rightLabel}</div>
+        </div>
+        <div class="bias-wrap">
+          <div class="center-line"></div>
+          <div class="bias-marker" style="left:${percent}%"></div>
+        </div>
+        <div class="bias-label">越靠左表示越偏向左侧类型，越靠右表示越偏向右侧类型</div>
+      `;
+      return row;
+    }
+
+    function fillAllResultList() {
+      const box = document.getElementById("allResultList");
+      box.innerHTML = "";
+      allResults.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.innerHTML = `<strong>${item[0]}</strong> ${item[1]}`;
+        box.appendChild(div);
+      });
+    }
+
+    function showResult() {
+      const code = getCode();
+      const result = resultMap[code];
+      const theme = themeMap[code];
+
+      document.getElementById("quizPage").classList.add("hidden");
+      document.getElementById("resultPage").classList.remove("hidden");
+      document.getElementById("progressBar").style.width = "100%";
+
+      document.getElementById("resultTop").style.background = theme.bg;
+      document.getElementById("resultCode").innerText = code;
+      document.getElementById("resultTypeName").innerText = result.typeName;
+      document.getElementById("resultSummary").innerText = result.summary;
+      document.getElementById("resultCoreTraits").innerText = result.coreTraits;
+
+      const sceneBox = document.getElementById("resultResearchScenes");
+      sceneBox.innerHTML = "";
+      result.researchScenes.forEach(scene => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.innerText = scene;
+        tag.style.background = theme.soft;
+        tag.style.color = theme.text;
+        sceneBox.appendChild(tag);
+      });
+
+      const exampleBox = document.getElementById("resultFunExamples");
+      exampleBox.innerHTML = "";
+      result.funExamples.forEach(example => {
+        const li = document.createElement("li");
+        li.innerText = example;
+        exampleBox.appendChild(li);
+      });
+
+      const scorePanel = document.getElementById("scorePanel");
+      scorePanel.innerHTML = "";
+      scorePanel.appendChild(
+        createBiasRow("A：动态生命体 / 行为互动", "P：生长表型 / 响应体系", scores.A, scores.P, "#2563eb", "#ca8a04", "研究对象偏好")
+      );
+      scorePanel.appendChild(
+        createBiasRow("M：宏观现象 / 真实环境", "C：微观机制 / 细胞分子", scores.M, scores.C, "#0891b2", "#7c3aed", "研究尺度偏好")
+      );
+      scorePanel.appendChild(
+        createBiasRow("I：独立推进", "T：协作推进", scores.I, scores.T, "#059669", "#db2777", "工作方式偏好")
+      );
+      scorePanel.appendChild(
+        createBiasRow("R：重复耐受 / 稳定验证", "F：灵活探索 / 变化任务", scores.R, scores.F, "#4f46e5", "#ea580c", "任务耐受模式")
+      );
+
+      fillAllResultList();
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      scores = {
+        A: 0, P: 0,
+        M: 0, C: 0,
+        I: 0, T: 0,
+        R: 0, F: 0
+      };
+
+      document.getElementById("resultPage").classList.add("hidden");
+      document.getElementById("startPage").classList.remove("hidden");
+      document.getElementById("progressBar").style.width = "0%";
+    }
+  </script>
+</body>
+</html>
